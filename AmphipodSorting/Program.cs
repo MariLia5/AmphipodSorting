@@ -18,6 +18,13 @@ namespace AmphipodSorting
         static void Main(string[] args)
         {
             string[] lines = ReadInput();
+
+            if (lines.Length < 5)
+            {
+                Console.WriteLine("Invalid input format");
+                return;
+            }
+
             int roomDepth = lines.Length - 3;
             State initialState = ParseState(lines, roomDepth);
             long result = FindMinimumEnergy(initialState, roomDepth);
@@ -28,10 +35,16 @@ namespace AmphipodSorting
         {
             List<string> lines = new List<string>();
             string line;
-            while ((line = Console.ReadLine()) != null && line.Trim().Length > 0)
+
+            while ((line = Console.ReadLine()) != null)
             {
-                lines.Add(line);
+                string trimmedLine = line.Trim();
+                if (trimmedLine.Length > 0)
+                {
+                    lines.Add(line);
+                }
             }
+
             return lines.ToArray();
         }
 
@@ -41,15 +54,19 @@ namespace AmphipodSorting
             for (int i = 0; i < 4; i++)
             {
                 rooms[i] = new char[roomDepth];
+                for (int j = 0; j < roomDepth; j++)
+                {
+                    rooms[i][j] = '.';
+                }
             }
 
             for (int depth = 0; depth < roomDepth; depth++)
             {
                 string roomLine = lines[2 + depth];
-                rooms[0][depth] = roomLine[3];
-                rooms[1][depth] = roomLine[5];
-                rooms[2][depth] = roomLine[7];
-                rooms[3][depth] = roomLine[9];
+                if (roomLine.Length > 3) rooms[0][depth] = roomLine[3];
+                if (roomLine.Length > 5) rooms[1][depth] = roomLine[5];
+                if (roomLine.Length > 7) rooms[2][depth] = roomLine[7];
+                if (roomLine.Length > 9) rooms[3][depth] = roomLine[9];
             }
 
             char[] hallway = new char[11];
@@ -162,7 +179,7 @@ namespace AmphipodSorting
 
         private static IEnumerable<Tuple<State, int>> GetPossibleMoves(State state, int roomDepth)
         {
-            // Из коридора в комнаты
+            // Movement from hallway to rooms
             for (int hallwayPos = 0; hallwayPos < state.Hallway.Length; hallwayPos++)
             {
                 if (state.Hallway[hallwayPos] != '.')
@@ -196,7 +213,7 @@ namespace AmphipodSorting
                 }
             }
 
-            // Из комнат в коридор
+            // Movement from rooms to hallway
             for (int room = 0; room < 4; room++)
             {
                 for (int depth = 0; depth < roomDepth; depth++)
@@ -281,6 +298,7 @@ namespace AmphipodSorting
             int step = from < to ? 1 : -1;
             for (int pos = from + step; pos != to + step; pos += step)
             {
+                if (pos < 0 || pos >= hallway.Length) continue;
                 if (hallway[pos] != '.')
                     return false;
             }
